@@ -1,0 +1,15 @@
+{
+  "name": "SwingPulse AI Pro",
+  "short_name": "SwingPulse",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#060c18",
+  "theme_color": "#060c18",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

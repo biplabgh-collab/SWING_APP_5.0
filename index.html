@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SwingPulse AI Pro</title>
+<link rel="manifest" href="manifest.json">
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg: #060c18; --card: #0e182d; --border: #1d325a;
+    --text: #eef4ff; --muted: #8ea4cc; --emerald: #10b981;
+    --cyan: #22d3ee; --amber: #f59e0b; --red: #ef4444; --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 78px; }
+  .demo-bar { background: linear-gradient(90deg, #6d28d9, #059669); color: #fff; text-align: center; font-size: 11px; font-weight: 700; padding: 7px 10px; }
+
+  #authScreen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 22px; max-width: 430px; margin: 0 auto; }
+  .auth-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px 20px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+  .auth-box img { width: 76px; height: 76px; border-radius: 18px; margin-bottom: 10px; }
+  .auth-box h1 { margin: 4px 0; font-size: 21px; color: var(--cyan); }
+  .auth-box p { font-size: 13px; color: var(--muted); margin: 0 0 16px 0; line-height: 1.45; }
+  .auth-box input { width: 100%; padding: 13px; border-radius: 10px; border: 1px solid #294270; background: #081022; color: #fff; font-size: 15px; text-align: center; letter-spacing: 1.5px; }
+  .auth-box button { width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(135deg, #059669, #0284c7); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .err-txt { color: #fca5a5; font-size: 12px; margin-top: 10px; min-height: 18px; }
+
+  .header {
+    position: sticky; top: 0; z-index: 20; background: rgba(6,12,24,.96);
+    border-bottom: 1px solid var(--border); padding: 10px 13px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .h-left h1 { margin: 0; font-size: 16px; color: #fff; }
+  .h-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .h-right { display: flex; gap: 6px; }
+  .btn-sm { border: 1px solid var(--border); background: #16294d; color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .btn-scan { background: linear-gradient(135deg, #059669, #0284c7); border: none; }
+
+  .main { padding: 12px; max-width: 560px; margin: 0 auto; }
+  .banner { padding: 9px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 12px; font-weight: 600; background: rgba(245,158,11,.15); border: 1px solid var(--amber); color: #fde68a; display: none; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 11px; }
+  .ct { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+  .search-wrap { display: flex; gap: 6px; margin-bottom: 10px; }
+  .search-wrap input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #284273; background: #0a1428; color: #fff; font-size: 13px; text-transform: uppercase; }
+  .search-wrap button { padding: 10px 14px; border: none; border-radius: 10px; background: linear-gradient(135deg, #0284c7, #6d28d9); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  #searchResultBox { margin-bottom: 10px; }
+
+  .regime-pill { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .reg-GREEN { background: rgba(16,185,129,.12); border-color: var(--emerald); }
+  .reg-AMBER { background: rgba(245,158,11,.12); border-color: var(--amber); }
+  .reg-RED { background: rgba(239,68,68,.12); border-color: var(--red); }
+  .reg-title { font-size: 12.5px; font-weight: 800; }
+  .reg-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .breadth-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #0a1428; border: 1px solid #1b2f55; border-radius: 10px;
+    padding: 8px 11px; margin-bottom: 10px; font-size: 11px;
+  }
+  .br-pill { padding: 2px 7px; border-radius: 6px; font-weight: 800; }
+
+  .batch-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 9px; scrollbar-width: none; }
+  .b-chip { white-space: nowrap; padding: 7px 11px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #101d38; color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+  .b-chip.active { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
+  .b-chip.top-chip { border-color: rgba(34,211,238,.6); color: #67e8f9; }
+  .b-chip.top-chip.active { background: var(--cyan); color: #04131c; border-color: var(--cyan); }
+  .b-chip.sc-chip { border-color: rgba(167,139,250,.55); color: #ddd6fe; }
+  .b-chip.sc-chip.active { background: var(--purple); color: #120624; border-color: var(--purple); }
+
+  .filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+  .f-btn { padding: 8px 4px; border-radius: 9px; font-size: 10.5px; font-weight: 700; background: #0d172c; color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+  .f-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(34,211,238,.12); }
+
+  .stk-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 11px; }
+  .stk-card.high { border-color: rgba(16,185,129,.75); box-shadow: 0 0 18px rgba(16,185,129,.1); }
+  .stk-card.ext { border-color: rgba(245,158,11,.7); }
+  .stk-card.sc-hi { border-color: rgba(167,139,250,.75); box-shadow: 0 0 18px rgba(167,139,250,.12); }
+  .stk-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .stk-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .sc-pill { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(167,139,250,.2); color: #ddd6fe; border: 1px solid rgba(167,139,250,.55); }
+  .w-pill { font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(34,211,238,.2); color: #67e8f9; border: 1px solid rgba(34,211,238,.6); }
+  .stk-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .sig-badge { font-size: 11px; font-weight: 900; padding: 5px 9px; border-radius: 9px; display: inline-block; letter-spacing: .3px; }
+  .sig-buy { background: rgba(16,185,129,.2); color: #34d399; border: 1px solid var(--emerald); }
+  .sig-wait { background: rgba(245,158,11,.2); color: #fbbf24; border: 1px solid var(--amber); }
+  .sig-watch { background: rgba(34,211,238,.15); color: #38bdf8; border: 1px solid #0284c7; }
+  .sig-avoid { background: rgba(148,163,184,.12); color: #94a3b8; border: 1px solid #334155; }
+
+  .setup-strip { display: flex; justify-content: space-between; align-items: center; background: #081123; border: 1px solid #1b2f55; border-radius: 9px; padding: 7px 10px; margin: 9px 0; font-size: 11px; gap: 6px; flex-wrap: wrap; }
+  .hold-tag { color: var(--amber); font-weight: 700; }
+  .type-tag { color: var(--cyan); font-weight: 700; }
+  .ext-alert { background: rgba(245,158,11,.15); border: 1px solid var(--amber); color: #fde68a; border-radius: 8px; padding: 7px 9px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+  .cir-alert { background: rgba(239,68,68,.14); border: 1px solid rgba(239,68,68,.65); color: #fca5a5; border-radius: 8px; padding: 6px 9px; font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .kv { background: #081123; border: 1px solid #192b4e; border-radius: 9px; padding: 8px; }
+  .kv-l { font-size: 10px; color: var(--muted); }
+  .kv-v { font-size: 12.5px; font-weight: 700; margin-top: 2px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .chip { font-size: 10px; padding: 3px 7px; border-radius: 6px; background: #0a1428; border: 1px solid #1e335c; color: #cbd5e1; }
+  .chip-ok { border-color: rgba(16,185,129,.55); color: #6ee7b7; }
+  .chip-warn { border-color: rgba(245,158,11,.55); color: #fde68a; }
+  .chip-risk { border-color: rgba(239,68,68,.65); color: #fca5a5; background: rgba(239,68,68,.1); }
+
+  .news-mini { margin-top: 8px; padding: 7px 9px; border-radius: 8px; background: #081123; border-left: 3px solid var(--cyan); font-size: 10.5px; color: #cbd5e1; line-height: 1.45; }
+  .news-mini.risk { border-left-color: var(--red); background: rgba(239,68,68,.07); }
+  .news-mini.pos { border-left-color: var(--emerald); }
+
+  .qty-strip { margin-top: 9px; padding: 8px 10px; border-radius: 9px; background: rgba(34,211,238,.08); border: 1px dashed rgba(34,211,238,.4); font-size: 11px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+  .ai-btn { width: 100%; margin-top: 8px; padding: 8px; border-radius: 9px; border: 1px solid rgba(167,139,250,.55); background: rgba(124,58,237,.16); color: #e9d5ff; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+  .ai-box { margin-top: 8px; padding: 9px 11px; border-radius: 9px; background: #101935; border: 1px solid rgba(167,139,250,.45); font-size: 11.5px; line-height: 1.55; color: #e2e8f0; white-space: pre-line; display: none; }
+
+  label { display: block; font-size: 11px; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
+  input[type=number] { width: 100%; padding: 10px; border-radius: 9px; border: 1px solid #243a66; background: #081022; color: #fff; font-size: 14px; }
+  .list-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #162544; gap: 8px; }
+  .list-row:last-child { border-bottom: none; }
+  .up { color: #34d399; } .dn { color: #f87171; } .amb { color: #fbbf24; }
+  .sec-badge { font-size: 10px; font-weight: 800; padding: 3px 7px; border-radius: 6px; }
+  .sec-LEADER { background: rgba(16,185,129,.18); color: #34d399; }
+  .sec-LAGGARD { background: rgba(239,68,68,.18); color: #f87171; }
+  .sec-NEUTRAL { background: rgba(59,130,246,.15); color: #93c5fd; }
+
+  .chk-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid #162544; font-size: 12px; }
+  .chk-row:last-child { border-bottom: none; }
+  .chk-row input { width: 18px; height: 18px; margin: 0; accent-color: var(--emerald); }
+
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #091224; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 4px; }
+  .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  .nav-btn.active { color: var(--cyan); background: rgba(34,211,238,.09); border-radius: 10px; }
+  .nav-ico { font-size: 16px; }
+  .hidden { display: none !important; }
+  .prog { height: 5px; background: #0a1428; border-radius: 99px; overflow: hidden; margin-bottom: 10px; display: none; }
+  .prog-bar { height: 100%; background: var(--emerald); width: 0%; transition: width .3s; }
+</style>
+</head>
+<body>
+
+
+<!-- ACCESS LOCK SCREEN -->
+<div id="authScreen" class="">
+  <div class="auth-box">
+    <img src="icon.png" alt="Logo" onerror="this.style.display='none'">
+    <h1 id="authTitle">SwingPulse AI Pro</h1>
+    <p>Admin-er deowa Access Code diye app-ti unlock korun.</p>
+    <input type="password" id="codeInput" placeholder="Enter Access Code" autocomplete="off">
+    <button onclick="activateApp()">Unlock Scanner</button>
+    <div class="err-txt" id="authErr"></div>
+  </div>
+</div>
+
+<!-- MAIN USER APP -->
+<div id="appShell" class="hidden">
+  <div class="header">
+    <div class="h-left">
+      <h1 id="appHeaderTitle">SwingPulse AI Pro</h1>
+      <div class="h-sub" id="syncStatus">Full Nifty 500 Auto-Scanner</div>
+    </div>
+    <div class="h-right">
+      <button class="btn-sm btn-scan" onclick="refreshCurrent()">Refresh</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="eventBanner" class="banner"></div>
+    <div class="prog" id="scanProg"><div class="prog-bar" id="scanProgBar"></div></div>
+
+    <!-- TAB 1: SWING PICKS -->
+    <div id="tab_picks">
+      <!-- INSTANT NIFTY 500 STOCK SEARCH -->
+      <div class="search-wrap">
+        <input type="text" id="stockSearchInput" list="symList" autocomplete="off" placeholder="Type name or symbol (e.g. Tata Elxsi, LT)" onkeydown="if(event.key==='Enter') searchSingleStock()">
+        <button onclick="searchSingleStock()">Scan Stock</button>
+      </div>
+      <datalist id="symList"></datalist>
+      <div id="searchResultBox"></div>
+
+      <div class="regime-pill reg-GREEN" id="regimeBox">
+        <div>
+          <div class="reg-title" id="regTitle">Checking Market Mood...</div>
+          <div class="reg-sub" id="regSub">Nifty 50 & Volatility Sync</div>
+        </div>
+        <div style="font-weight:900;font-size:14px;" id="regScore">--</div>
+      </div>
+
+      <div class="breadth-strip">
+        <span><b>Nifty 500 Coverage:</b> <span id="br20Txt">Loading...</span></span>
+        <span class="br-pill sec-LEADER" id="brBadge">AUTO-500</span>
+      </div>
+
+      <div class="batch-bar">
+        <button class="b-chip top-chip active" id="bc_top500" onclick="selectBatch('top500')">Top Nifty 500</button>
+        <button class="b-chip sc-chip" id="bc_batch6" onclick="selectBatch('batch6')">Smallcap 250</button>
+        <button class="b-chip" id="bc_batch1" onclick="selectBatch('batch1')">Largecap</button>
+        <button class="b-chip" id="bc_batch2" onclick="selectBatch('batch2')">Midcap</button>
+        <button class="b-chip" id="bc_batch3" onclick="selectBatch('batch3')">Defence/PSU</button>
+        <button class="b-chip" id="bc_batch4" onclick="selectBatch('batch4')">Auto/Pharma</button>
+        <button class="b-chip" id="bc_batch5" onclick="selectBatch('batch5')">Banking/Fin</button>
+        <button class="b-chip" id="bc_batch7" onclick="selectBatch('batch7')">Metal/Chem</button>
+        <button class="b-chip" id="bc_batch8" onclick="selectBatch('batch8')">Custom 500</button>
+      </div>
+
+      <div class="filter-row">
+        <button class="f-btn active" id="flt_buy" onclick="setGradeFilter('buy')">Strong Buy</button>
+        <button class="f-btn" id="flt_wpat" onclick="setGradeFilter('wpat')">1H W-Setup</button>
+        <button class="f-btn" id="flt_watch" onclick="setGradeFilter('watch')">Watchlist</button>
+        <button class="f-btn" id="flt_all" onclick="setGradeFilter('all')">All</button>
+      </div>
+
+      <div id="picksList"></div>
+    </div>
+
+    <!-- TAB 2: SECTORS & MARKET -->
+    <div id="tab_macro" class="hidden">
+      <div class="card">
+        <div class="ct"><span>TOP PERFORMING SECTORS</span><span>LIVE</span></div>
+        <div id="sectorLeaderboard">Loading sectors...</div>
+      </div>
+      <div class="card">
+        <div class="ct"><span>NIFTY & GLOBAL MARKET CUES</span><span id="mTime">--</span></div>
+        <div id="macroNiftyDetails" style="font-size:12.5px;line-height:1.6;margin-bottom:8px;">Loading...</div>
+        <div id="macroTable">Loading...</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: POSITION SIZER & CHECKLIST -->
+    <div id="tab_calc" class="hidden">
+      <div class="card">
+        <div class="ct"><span>MY CAPITAL & RISK CALCULATOR</span><span>INR</span></div>
+        <div class="grid2">
+          <div>
+            <label>Total Swing Capital (Rs)</label>
+            <input type="number" id="capInput" value="100000" oninput="saveRiskPrefs()">
+          </div>
+          <div>
+            <label>Risk Per Trade (%)</label>
+            <input type="number" step="0.5" id="riskInput" value="1.5" oninput="saveRiskPrefs()">
+          </div>
+        </div>
+        <div id="riskSummary" style="margin-top:10px;font-size:12px;color:#6ee7b7;"></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span>BUY KORAR AGE 4-TI SAFETY CHECK</span><span>CHECKLIST</span></div>
+        <div class="chk-row"><input type="checkbox"><span><b>Result Check:</b> Porer 5 din-er modhe quarterly result nei.</span></div>
+        <div class="chk-row"><input type="checkbox"><span><b>Chart Confirm:</b> 1-Hour line chart-e higher low dekhe entry nichi.</span></div>
+        <div class="chk-row"><input type="checkbox"><span><b>Risk Limit:</b> Ekshathe 3-4 tar besi swing position khola nei.</span></div>
+        <div class="chk-row"><input type="checkbox"><span><b>Stop-Loss Ready:</b> Broker-e GTT Stop-Loss ar Target set korbo.</span></div>
+      </div>
+
+      <div class="card">
+        <div class="ct"><span>SIMPLE PROFIT BOOKING GUIDE</span><span>TIPS</span></div>
+        <div class="list-row"><div><b>1. Target 1 Hit Hole</b><div class="stk-meta">50% quantity book kore baki 50%-er SL kinar dam-e (Cost) niye asun.</div></div></div>
+        <div class="list-row"><div><b>2. Trail Stop-Loss</b><div class="stk-meta">Card-e deowa Trail SL follow kore boro trend ride korun.</div></div></div>
+        <div class="list-row"><div><b>3. Smallcap Discipline</b><div class="stk-meta">Smallcap-e app automatic kom quantity dekhay jate risk safe thake.</div></div></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: MARKET NEWS & ACCOUNT -->
+    <div id="tab_book" class="hidden">
+      <div class="card"><div class="ct"><span>DEMO BOOK &middot; 7-DAY AUTO TRADES</span><span id="bkLive">...</span></div>
+        <div id="bkSummary">Loading...</div>
+        <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><span style="font-size:11px;color:var(--muted)">My capital &#8377;</span><input id="bkCap" type="number" value="250000" style="flex:1;padding:7px;border-radius:8px;border:1px solid var(--border);background:#0a1224;color:#fff" onchange="saveBkCap()"><button class="nav-btn" style="flex:0 0 auto;padding:7px 12px" onclick="loadBook(true)">Refresh</button></div>
+        <div style="font-size:10px;color:var(--muted);margin-top:6px">Paper trading only &mdash; real paisa lage na. App nije buy kore, SL trail kore, profit book kore. P&amp;L tomar capital onujayi scale kora.</div></div>
+      <div id="bkFlow"></div><div id="bkOpen"></div><div class="card"><div class="ct"><span>CLOSED TRADES</span></div><div id="bkHist"></div></div>
+    </div>
+    <div id="tab_news" class="hidden">
+      <div class="card">
+        <div class="ct"><span>LATEST MARKET NEWS & ALERTS</span><span>LIVE</span></div>
+        <div id="newsBox">Loading...</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div class="stk-meta" style="margin-bottom:8px;">Need to switch Access Code?</div>
+        <button class="btn-sm" onclick="logoutApp()">Lock / Logout App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="nav">
+    <button class="nav-btn active" id="nav_picks" onclick="switchTab('picks')"><span class="nav-ico">&#128200;</span>Swing Picks</button>
+    <button class="nav-btn" id="nav_macro" onclick="switchTab('macro')"><span class="nav-ico">&#127760;</span>Sectors</button>
+    <button class="nav-btn" id="nav_calc" onclick="switchTab('calc')"><span class="nav-ico">&#128176;</span>Risk Calc</button>
+    <button class="nav-btn" id="nav_book" onclick="switchTab('book')"><span class="nav-ico">&#128210;</span>Demo Book</button>
+    <button class="nav-btn" id="nav_news" onclick="switchTab('news')"><span class="nav-ico">&#128240;</span>News</button>
+  </div>
+</div>
+
+<script>
+  var IS_DEMO = false;
+  var CFG = window.SWING_APP_CONFIG || {};
+  var BACKEND = String(CFG.LOCKED_BACKEND_URL || '').trim().replace(/^['"`]+|['"`]+$/g, '');
+  var activeTab = 'picks';
+  var currentBatch = 'top500';
+  var gradeFilter = 'buy';
+  var batchStore = {};
+  var latestRegime = null;
+  var latestSettings = { smallcapQtyScale: 0.75, minBreadthCaution: 38, hasAi: true };
+  var userAccessCode = localStorage.getItem('sp_v31_code') || '';
+  var stockRegistry = {};
+
+  var DEMO_DATA = {
+    regime: {
+      ok: true, serverTime: 'Demo v3.2 IST',
+      settings: latestSettings,
+      nifty: { price: 24910.5, pct: 0.74 },
+      vix: { price: 13.2, pct: -2.8 },
+      macro: {
+        crude: { price: 71.8, pct5d: -2.1 },
+        usdinr: { price: 84.30, pct5d: 0.25 },
+        us10y: { price: 4.15, pct5d: -1.6 },
+        sp500: { price: 6068.0, pct5d: 1.42 }
+      },
+      sectors: [
+        { rank: 1, key: 'INFRA', label: 'Nifty Infra', price: 9240, pct: 1.55, ret20: 6.4, rs20: 4.1, aboveEma20: true, status: 'LEADER' },
+        { rank: 2, key: 'IT', label: 'Nifty IT', price: 43510, pct: 1.28, ret20: 5.9, rs20: 3.6, aboveEma20: true, status: 'LEADER' },
+        { rank: 3, key: 'FINANCE', label: 'Nifty FinServ', price: 24380, pct: 0.92, ret20: 4.5, rs20: 2.2, aboveEma20: true, status: 'LEADER' },
+        { rank: 4, key: 'PHARMA', label: 'Nifty Pharma', price: 22990, pct: 0.65, ret20: 3.2, rs20: 0.9, aboveEma20: true, status: 'NEUTRAL' },
+        { rank: 5, key: 'ENERGY', label: 'Nifty Energy', price: 38210, pct: -0.55, ret20: -1.1, rs20: -3.4, aboveEma20: false, status: 'LAGGARD' }
+      ],
+      regime: { score: 84, mode: 'BULLISH — NORMAL SWING MODE', allocHint: 'Market trend healthy. Full Nifty 500 Auto-Scanner Active.', statusColor: 'GREEN' }
+    },
+    top500Meta: { scannedCount: 500, totalUniverse: 500, lastChunkTime: 'Today, 10:45 AM IST', breadthPct: 68 },
+    batches: {
+      top500: [
+        { sym: 'LT', name: 'L&T', sector: 'INFRA', cap: 'Largecap', isSmallcap: false, price: 4351.3, pct: 1.64, signal: 'STRONG BUY', rating: 92, setupTag: '1H W-BREAKOUT + TREND', holdDays: '5 - 12 Trading Days', entryZone: '4316 - 4386', stopLoss: 4165, trailSl: 4280, riskPct: 4.28, target1: 4724, t1Pct: 8.56, target2: 4910, t2Pct: 12.84, isExtended: false, isGapUpWait: false, circuitWatch: false, aboveEma20: true, aboveEma50: true, wPatternStatus: 'BREAKOUT', wPatternLabel: '1H W-Breakout + Vol', newsSentiment: 'POSITIVE', newsHeadlines: ['L&T bags mega domestic infrastructure order worth Rs 5,000 Cr'], badges: ['1H W-Breakout + Vol', 'Open=Low Strength', 'Clean Breakout Candle', 'Leading Sector', 'Positive News'], demoAi: '• Trend & Setup: L&T strong uptrend-e ache ar 1-Hour line chart-e Higher-Low W breakout confirm koreche.\n• Entry & Risk: 4316-4386 zone-e entry bhalo, strict SL 4165 rakhben. Target 1 (4724) hit hole 50% book kore SL cost-e anben.\n• Caution: Opening-e boro gap-up hole chase korben na.' },
+        { sym: 'MCX', name: 'MCX India', sector: 'FINANCE', cap: 'Smallcap', isSmallcap: true, price: 6420.0, pct: 3.45, signal: 'STRONG BUY', rating: 90, setupTag: '1H W-BREAKOUT + TREND', holdDays: '5 - 15 Trading Days', entryZone: '6368 - 6471', stopLoss: 5910, trailSl: 6265, riskPct: 7.94, target1: 7440, t1Pct: 15.89, target2: 7950, t2Pct: 23.83, isExtended: false, isGapUpWait: false, circuitWatch: false, aboveEma20: true, aboveEma50: true, wPatternStatus: 'BREAKOUT', wPatternLabel: '1H W-Breakout + Vol', newsSentiment: 'POSITIVE', newsHeadlines: ['Mutual funds increase stake in MCX via bulk deal'], badges: ['1H W-Breakout + Vol', 'Clean Breakout Candle', 'Strong Buying Flow', 'Bulk/Inst News'], demoAi: '• Trend & Setup: MCX liquid Smallcap leader; 1-Hour W breakout-er sathe institutional bulk deal news momentum support korche.\n• Entry & Risk: Smallcap volatility-r jonno 75% auto-qty follow korun. SL 5910 strict rakhben.\n• Caution: 5% intraday swing hote pare, tai panic sell korben na.' },
+        { sym: 'TATAELXSI', name: 'Tata Elxsi', sector: 'IT', cap: 'Midcap', isSmallcap: false, price: 7840.0, pct: 2.18, signal: 'STRONG BUY', rating: 88, setupTag: '1H W-READY NEAR HIGH', holdDays: '7 - 18 Trading Days', entryZone: '7777 - 7902', stopLoss: 7450, trailSl: 7710, riskPct: 4.97, target1: 8620, t1Pct: 9.95, target2: 9010, t2Pct: 14.92, isExtended: false, isGapUpWait: false, circuitWatch: false, aboveEma20: true, aboveEma50: true, wPatternStatus: 'READY', wPatternLabel: '1H W-Pattern Ready', newsSentiment: 'POSITIVE', newsHeadlines: ['Tata Elxsi announces automotive software partnership in Europe'], badges: ['1H W-Pattern Ready', 'Tight Coil Ready', 'Leading Sector', 'Positive News'], demoAi: '• Trend & Setup: Tata Elxsi 1-Hour W neckline-er thik kache ready hoye ache, sathe positive European deal news.\n• Entry & Risk: 7777-7902 zone-e entry, SL 7450 ar Target 1 8620.\n• Caution: Neckline breakout volume confirm hole full qty nin.' },
+        { sym: 'BEL', name: 'Bharat Elec', sector: 'INFRA', cap: 'Largecap', isSmallcap: false, price: 318.5, pct: 3.1, signal: 'WAIT PULLBACK', rating: 82, setupTag: 'GAP-UP — WAIT DIP', holdDays: 'Wait for intraday dip', entryZone: 'Dip: 305 - 314', stopLoss: 299, trailSl: 311.4, riskPct: 6.12, target1: 357.5, t1Pct: 12.24, target2: 377, t2Pct: 18.37, isExtended: false, isGapUpWait: true, circuitWatch: false, aboveEma20: true, aboveEma50: true, wPatternStatus: 'NONE', wPatternLabel: '', newsSentiment: 'POSITIVE', newsHeadlines: ['BEL wins fresh defence radar contract'], badges: ['Gap-Up Wait', 'Leading Sector', 'Positive News'], demoAi: '• Trend & Setup: BEL-er trend khub strong kintu aj gap-up open hoyeche.\n• Entry & Risk: Direct chase na kore 305-314 dip zone-e asle entry nin.\n• Caution: Gap-up-e kinle Stop-Loss boro hoye jay.' }
+      ]
+    },
+    news: [
+      { title: 'Full Nifty 500 breadth improves to 68% as Infra, IT & FinServ lead rally', time: 'Today, 10:15 AM', tag: 'POSITIVE' },
+      { title: 'Liquid Smallcap 250 stocks witness fresh institutional volume breakout', time: 'Today, 09:35 AM', tag: 'POSITIVE' },
+      { title: 'Watch US Fed commentary this week for global volatility cues', time: 'Yesterday', tag: 'EVENT RISK' }
+    ]
+  };
+
+  window.onload = function() {
+    if (CFG.APP_TITLE) {
+      authTitle.textContent = CFG.APP_TITLE;
+      appHeaderTitle.textContent = CFG.APP_TITLE;
+    }
+    var c = localStorage.getItem('sp_v31_cap'); if (c) capInput.value = c;
+    var r = localStorage.getItem('sp_v31_risk'); if (r) riskInput.value = r;
+    updateRiskSummary();
+
+    if (IS_DEMO) { loadDemo(); return; }
+    if (userAccessCode) verifySavedCode();
+  };
+
+  function loadDemo() {
+    latestRegime = DEMO_DATA.regime;
+    latestSettings = DEMO_DATA.regime.settings;
+    batchStore = { top500: DEMO_DATA.batches.top500 };
+    renderRegimeAndSectors(latestRegime);
+    updateTop500Header(DEMO_DATA.top500Meta);
+    renderPicks();
+    renderNews(DEMO_DATA.news);
+    syncStatus.textContent = 'Demo v3.2 · Try Search box (e.g. TATAELXSI) & AI Insight!';
+  }
+
+  async function verifySavedCode() {
+    if (!BACKEND || BACKEND.indexOf('https://script.google.com/macros/s/') !== 0) return;
+    try {
+      var res = await fetch(BACKEND + '?action=verify_code&code=' + encodeURIComponent(userAccessCode));
+      var d = await res.json();
+      if (d.ok) {
+        if (d.settings) latestSettings = d.settings;
+        openApp();
+      } else {
+        localStorage.removeItem('sp_v31_code');
+        userAccessCode = '';
+        authErr.textContent = 'Access expired. Enter new Admin code.';
+      }
+    } catch (e) { authErr.textContent = 'Server unreachable. Check internet.'; }
+  }
+
+  async function activateApp() {
+    var code = codeInput.value.trim().toUpperCase();
+    if (!code) { authErr.textContent = 'Admin-er deowa Access Code din.'; return; }
+    if (!BACKEND || BACKEND.indexOf('https://script.google.com/macros/s/') !== 0) {
+      authErr.textContent = 'App backend URL configured noy (config.js check korun).'; return;
+    }
+    authErr.textContent = 'Verifying access...';
+    try {
+      var res = await fetch(BACKEND + '?action=verify_code&code=' + encodeURIComponent(code));
+      var d = await res.json();
+      if (d.ok) {
+        userAccessCode = code;
+        localStorage.setItem('sp_v31_code', code);
+        if (d.settings) latestSettings = d.settings;
+        openApp();
+      } else { authErr.textContent = d.message || 'Invalid Access Code.'; }
+    } catch (e) { authErr.textContent = 'Connection failed. Admin-ke server check korte bolun.'; }
+  }
+
+  function logoutApp() {
+    if (IS_DEMO) return;
+    localStorage.removeItem('sp_v31_code');
+    userAccessCode = '';
+    location.reload();
+  }
+
+  function handleAuthLock(d) {
+    if (d && d.authError) {
+      localStorage.removeItem('sp_v31_code');
+      userAccessCode = '';
+      appShell.classList.add('hidden');
+      authScreen.classList.remove('hidden');
+      authErr.textContent = d.error || 'Access revoked by Admin.';
+      return true;
+    }
+    return false;
+  }
+
+  async function loadUniverseList() {
+    try {
+      var cached = sessionStorage.getItem('sp_ulist');
+      var list = cached ? JSON.parse(cached) : null;
+      if (!list) {
+        var r = await fetch(BACKEND + '?action=universe_list&code=' + encodeURIComponent(userAccessCode));
+        var d = await r.json();
+        if (!d.ok) return;
+        list = d.list;
+        try { sessionStorage.setItem('sp_ulist', JSON.stringify(list)); } catch (e) {}
+      }
+      var dl = document.getElementById('symList');
+      dl.innerHTML = list.map(function(x) { return '<option value="' + x[0] + '">' + String(x[1]).replace(/[<>&"]/g, '') + '</option>'; }).join('');
+    } catch (e) {}
+  }
+
+  function escHtml(t) { return String(t).replace(/[&<>"]/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  var BK_REASON = { STOPLOSS: 'Stop-loss hit', BREAKEVEN_STOP: 'Breakeven exit (no loss)', TRAIL_STOP: 'Trailing stop - profit locked', TARGET2: 'Target 2 hit', TIME_EXIT_1W: '7-day time exit' };
+  function bkCapital() { return Number(localStorage.getItem('sp_bk_cap')) || 250000; }
+  function saveBkCap() { var v = Number(document.getElementById('bkCap').value); if (v >= 10000) { localStorage.setItem('sp_bk_cap', String(Math.round(v))); loadBook(false); } }
+  function inr(x) { var n = Math.round(x); return (n < 0 ? '-' : '') + '\u20B9' + Math.abs(n).toLocaleString('en-IN'); }
+  function pcol(x) { return x >= 0 ? 'var(--emerald)' : 'var(--red)'; }
+  async function loadBook(sync) {
+    document.getElementById('bkCap').value = bkCapital();
+    try {
+      var r = await fetch(BACKEND + '?action=swing_book&sync=' + (sync ? 1 : 0) + '&code=' + encodeURIComponent(userAccessCode));
+      var d = await r.json();
+      if (!d.ok) { document.getElementById('bkSummary').textContent = d.error || 'Failed'; return; }
+      var sc = bkCapital() / d.cfg.totalCapital, s = d.summary;
+      document.getElementById('bkLive').innerHTML = d.marketOpen ? '<span style="color:var(--emerald)">&#9679; MARKET OPEN</span>' : '<span style="color:var(--amber)">&#9679; CLOSED</span>';
+      document.getElementById('bkSummary').innerHTML = '<div style="font-size:26px;font-weight:800;color:' + pcol(s.net) + '">' + inr(s.net * sc) + ' <span style="font-size:13px">(' + (s.net / d.cfg.totalCapital * 100).toFixed(2) + '%)</span></div>' +
+        '<div style="font-size:12px;color:var(--muted);margin-top:4px">Open ' + d.open.length + '/' + d.cfg.maxSlots + ' &middot; Invested ' + inr(s.invested * sc) + ' &middot; Booked ' + inr(s.realized * sc) + ' &middot; Floating ' + inr(s.unrealized * sc) + ' &middot; Win rate ' + s.winRate + '% (' + s.closed + ' trades)</div>';
+      var f = d.flow || {}, fc = f.bias === 'BULLISH' ? 'var(--emerald)' : (f.bias === 'BEARISH' ? 'var(--red)' : 'var(--amber)');
+      document.getElementById('bkFlow').innerHTML = '<div class="card" style="font-size:12px">&#127974; <b>FII</b> ' + (f.fii == null ? '-' : inr(f.fii * 1e7 / 1e7) + ' Cr') + ' &middot; <b>DII</b> ' + (f.dii == null ? '-' : inr(f.dii) + ' Cr') + ' &middot; <b style="color:' + fc + '">' + escHtml(f.bias || 'NEUTRAL') + '</b> <span style="color:var(--muted)">(' + escHtml(f.src || '') + ' ' + escHtml(f.date || '') + ')</span></div>';
+      document.getElementById('bkOpen').innerHTML = d.open.length ? d.open.map(function(p) {
+        var span = Math.max(0.01, p.t2 - p.initSl), pc = Math.max(0, Math.min(100, (p.lastPrice - p.initSl) / span * 100)), sp = Math.max(0, Math.min(100, (p.sl - p.initSl) / span * 100));
+        return '<div class="card"><div style="display:flex;justify-content:space-between"><b>' + escHtml(p.sym) + ' <span style="color:var(--muted);font-weight:400;font-size:11px">Day ' + p.days + '/5 &middot; ~' + Math.max(1, Math.floor(p.qty * sc)) + ' qty</span></b><b style="color:' + pcol(p.pnl) + '">' + inr(p.pnl * sc) + ' (' + p.pnlPct + '%)</b></div>' +
+          '<div style="font-size:12px;color:var(--muted);margin:5px 0">Buy &#8377;' + p.entry + ' &middot; Now &#8377;' + p.lastPrice + ' &middot; T1 &#8377;' + p.t1 + ' &middot; T2 &#8377;' + p.t2 + '</div>' +
+          '<div style="position:relative;height:8px;background:#1d325a;border-radius:6px"><div style="position:absolute;left:0;top:0;bottom:0;width:' + pc + '%;background:' + pcol(p.pnl) + ';border-radius:6px;opacity:.8"></div><div style="position:absolute;left:' + sp + '%;top:-3px;bottom:-3px;width:3px;background:var(--amber)"></div></div>' +
+          '<div style="font-size:11px;margin-top:5px;color:var(--amber)">Stop &#8377;' + p.sl + (p.slTrailing ? ' &#8593; trailing' : '') + (p.t1Done ? ' &middot; T1 booked &#10003;' : '') + '</div>' +
+          '<div style="font-size:10px;color:var(--muted);margin-top:4px">' + (p.events || []).slice(-3).map(escHtml).join('<br>') + '</div></div>';
+      }).join('') : '<div class="card" style="font-size:12px;color:var(--muted)">Kono open trade nei. Market open thakle (9:30-14:45) STRONG BUY signal ashle app nije buy korbe.</div>';
+      document.getElementById('bkHist').innerHTML = d.history.length ? d.history.slice(0, 15).map(function(h) {
+        return '<div style="padding:7px 0;border-bottom:1px solid var(--border);font-size:12px"><div style="display:flex;justify-content:space-between"><b>' + escHtml(h.sym) + '</b><b style="color:' + pcol(h.pnl) + '">' + inr(h.pnl * sc) + ' (' + h.pnlPct + '%)</b></div><div style="color:var(--muted)">&#8377;' + h.entry + ' &rarr; &#8377;' + h.exitPrice + ' &middot; ' + escHtml(BK_REASON[h.reason] || h.reason) + ' &middot; ' + escHtml(h.closedAt) + '</div></div>';
+      }).join('') : '<div style="font-size:12px;color:var(--muted)">Ekhono kono trade close hoy ni.</div>';
+    } catch (e) { document.getElementById('bkSummary').textContent = 'Network error'; }
+  }
+  setInterval(function() { if (activeTab === 'book' && !document.hidden) loadBook(true); }, 60000);
+
+  function openApp() {
+    authScreen.classList.add('hidden');
+    appShell.classList.remove('hidden');
+    loadRegime(false);
+    loadUniverseList();
+    loadTop500();
+    loadNews(false);
+  }
+
+  function saveRiskPrefs() {
+    localStorage.setItem('sp_v31_cap', capInput.value);
+    localStorage.setItem('sp_v31_risk', riskInput.value);
+    updateRiskSummary();
+    renderPicks();
+  }
+
+  function updateRiskSummary() {
+    var cap = parseFloat(capInput.value) || 100000;
+    var rk = parseFloat(riskInput.value) || 1.5;
+    var maxLoss = Math.round(cap * (rk / 100));
+    var scScale = latestSettings.smallcapQtyScale || 0.75;
+    riskSummary.textContent = 'Max Risk/Trade: Rs ' + maxLoss.toLocaleString('en-IN') + ' | Smallcap Safe Risk: Rs ' + Math.round(maxLoss * scScale).toLocaleString('en-IN');
+  }
+
+  function switchTab(t) {
+    activeTab = t;
+    ['picks', 'macro', 'calc', 'book', 'news'].forEach(function(x) {
+      document.getElementById('tab_' + x).classList.toggle('hidden', x !== t);
+      document.getElementById('nav_' + x).classList.toggle('active', x === t);
+    });
+    if (t === 'book') loadBook(true);
+  }
+
+  function selectBatch(b) {
+    currentBatch = b;
+    ['top500','batch6','batch1','batch2','batch3','batch4','batch5','batch7','batch8'].forEach(function(k) {
+      var el = document.getElementById('bc_' + k);
+      if (el) el.classList.toggle('active', k === b);
+    });
+    if (IS_DEMO) { renderPicks(); return; }
+    if (b === 'top500') loadTop500();
+    else if (!batchStore[b]) scanBatch(b, false);
+    else renderPicks();
+  }
+
+  function setGradeFilter(f) {
+    gradeFilter = f;
+    ['buy','wpat','watch','all'].forEach(function(k) {
+      document.getElementById('flt_' + k).classList.toggle('active', k === f);
+    });
+    renderPicks();
+  }
+
+  async function searchSingleStock() {
+    var q = stockSearchInput.value.trim().toUpperCase();
+    if (!q) { searchResultBox.innerHTML = ''; return; }
+    if (IS_DEMO) {
+      var found = DEMO_DATA.batches.top500.find(function(x) { return x.sym === q; }) || DEMO_DATA.batches.top500[2];
+      var demoCopy = Object.assign({}, found, { sym: q, name: q + ' (Demo Live Search)' });
+      searchResultBox.innerHTML = '<div class="ct" style="padding:0 4px;"><span>LIVE SEARCH RESULT: ' + q + '</span><span style="cursor:pointer;color:#f87171;" onclick="searchResultBox.innerHTML=\'\'">CLOSE &#10005;</span></div>' + buildStockCardHtml(demoCopy, 'srch_');
+      return;
+    }
+    searchResultBox.innerHTML = '<div class="card" style="text-align:center;color:#22d3ee;">Scanning <b>' + q + '</b> (Daily + 1H W-Pattern + News)...</div>';
+    try {
+      var res = await fetch(BACKEND + '?action=search_stock&q=' + encodeURIComponent(q) + '&code=' + encodeURIComponent(userAccessCode));
+      var d = await res.json();
+      if (handleAuthLock(d)) return;
+      if (!d.ok) {
+        searchResultBox.innerHTML = '<div class="card" style="color:#fca5a5;">' + (d.error || 'Not found.') + '</div>';
+        return;
+      }
+      searchResultBox.innerHTML = '<div class="ct" style="padding:0 4px;"><span>LIVE RESULT (' + d.serverTime + ')</span><span style="cursor:pointer;color:#f87171;" onclick="searchResultBox.innerHTML=\'\'">CLOSE &#10005;</span></div>' + buildStockCardHtml(d.stock, 'srch_');
+    } catch (e) {
+      searchResultBox.innerHTML = '<div class="card" style="color:#fca5a5;">Search connection error. Try again.</div>';
+    }
+  }
+
+  function updateTop500Header(m) {
+    if (!m) return;
+    br20Txt.textContent = (m.scannedCount || 0) + '/' + (m.totalUniverse || 500) + ' Scanned' + (m.breadthPct ? (' · ' + m.breadthPct + '% Bullish') : '');
+    if (m.scannedCount > 0) {
+      brBadge.textContent = m.scannedCount >= m.totalUniverse ? '500 READY' : 'SCANNING';
+      brBadge.className = 'br-pill ' + (m.breadthPct < (latestSettings.minBreadthCaution || 38) && m.breadthPct > 0 ? 'sec-LAGGARD' : 'sec-LEADER');
+    } else {
+      brBadge.textContent = 'START IN ADMIN';
+      brBadge.className = 'br-pill sec-NEUTRAL';
+    }
+  }
+
+  async function loadTop500() {
+    if (IS_DEMO) { renderPicks(); return; }
+    syncStatus.textContent = 'Loading Top Nifty 500...';
+    try {
+      var res = await fetch(BACKEND + '?action=top500&code=' + encodeURIComponent(userAccessCode));
+      var d = await res.json();
+      if (handleAuthLock(d)) return;
+      if (d.ok) {
+        batchStore.top500 = d.stocks || [];
+        if (d.settings) { latestSettings = d.settings; updateRiskSummary(); }
+        updateTop500Header(d.meta);
+        syncStatus.textContent = d.meta && d.meta.lastChunkTime ? ('Nifty 500 Synced ' + d.meta.lastChunkTime) : 'Ready';
+        renderPicks();
+      }
+    } catch (e) { syncStatus.textContent = 'Top 500 load retry needed'; }
+  }
+
+  async function loadRegime(force) {
+    if (IS_DEMO) return;
+    try {
+      var res = await fetch(BACKEND + '?action=regime&code=' + encodeURIComponent(userAccessCode) + (force ? '&force=1' : ''));
+      var d = await res.json();
+      if (handleAuthLock(d)) return;
+      if (d.maintenance) {
+        eventBanner.textContent = d.maintenanceMsg || 'App under maintenance.';
+        eventBanner.style.display = 'block';
+        return;
+      }
+      if (d.ok) {
+        latestRegime = d;
+        if (d.settings) { latestSettings = d.settings; updateRiskSummary(); }
+        renderRegimeAndSectors(d);
+      }
+    } catch (e) { syncStatus.textContent = 'Market sync retry needed'; }
+  }
+
+  async function scanBatch(bKey, force) {
+    if (IS_DEMO) { renderPicks(); return; }
+    syncStatus.textContent = 'Scanning ' + bKey.toUpperCase() + '...';
+    try {
+      var res = await fetch(BACKEND + '?action=scan_batch&batch=' + bKey + '&code=' + encodeURIComponent(userAccessCode) + (force ? '&force=1' : ''));
+      var d = await res.json();
+      if (handleAuthLock(d)) return;
+      if (d.ok) {
+        batchStore[bKey] = d.stocks || [];
+        if (d.settings) { latestSettings = d.settings; updateRiskSummary(); }
+        syncStatus.textContent = 'Updated ' + d.serverTime;
+        renderPicks();
+      }
+    } catch (e) { syncStatus.textContent = 'Retry needed'; }
+  }
+
+  function refreshCurrent() {
+    if (IS_DEMO) { loadDemo(); return; }
+    loadRegime(true);
+    if (currentBatch === 'top500') loadTop500();
+    else scanBatch(currentBatch, true);
+    loadNews(true);
+  }
+
+  async function loadNews(force) {
+    if (IS_DEMO) return;
+    try {
+      var res = await fetch(BACKEND + '?action=news&code=' + encodeURIComponent(userAccessCode) + (force ? '&force=1' : ''));
+      var d = await res.json();
+      if (handleAuthLock(d)) return;
+      if (d.ok) renderNews(d.headlines || []);
+    } catch (e) {}
+  }
+
+  async function askAiInsight(uid) {
+    var st = stockRegistry[uid];
+    var box = document.getElementById('ai_box_' + uid);
+    var btn = document.getElementById('ai_btn_' + uid);
+    if (!st || !box) return;
+
+    if (IS_DEMO) {
+      box.style.display = 'block';
+      box.textContent = st.demoAi || '• Strong setup with disciplined risk management.';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Generating AI Insight...';
+    box.style.display = 'block';
+    box.textContent = 'Analyzing chart, 1H W-Pattern & news...';
+    try {
+      var res = await fetch(BACKEND, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'ai_insight', code: userAccessCode, sym: st.sym, stock: st })
+      });
+      var d = await res.json();
+      if (handleAuthLock(d)) return;
+      box.textContent = d.ok ? d.insight : (d.error || 'AI Insight unavailable.');
+    } catch (e) {
+      box.textContent = 'Could not load AI insight. Try again.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'AI Trade Insight';
+    }
+  }
+
+  function renderRegimeAndSectors(d) {
+    var r = d.regime;
+    regimeBox.className = 'regime-pill reg-' + (r.statusColor || 'GREEN');
+    regTitle.textContent = r.mode;
+    regSub.textContent = r.allocHint;
+    regScore.textContent = r.statusColor === 'GREEN' ? 'GO' : (r.statusColor === 'AMBER' ? 'HALF' : 'WAIT');
+
+    if (d.settings && d.settings.eventBannerText) {
+      eventBanner.textContent = d.settings.eventBannerText;
+      eventBanner.style.display = 'block';
+    } else {
+      eventBanner.style.display = 'none';
+    }
+
+    sectorLeaderboard.innerHTML = (d.sectors || []).map(function(s) {
+      return '<div class="list-row">' +
+        '<div><b>#' + s.rank + ' ' + s.label + '</b><div class="stk-meta">20D Move: ' + (s.ret20>=0?'+':'') + s.ret20 + '%</div></div>' +
+        '<div style="text-align:right;"><span class="sec-badge sec-' + s.status + '">' + s.status + '</span><div class="stk-meta ' + (s.rs20>=0?'up':'dn') + '">Strength: ' + (s.rs20>=0?'+':'') + s.rs20 + '%</div></div>' +
+      '</div>';
+    }).join('') || 'Sector data unavailable.';
+
+    mTime.textContent = d.serverTime || '';
+    macroNiftyDetails.innerHTML =
+      '<b>Nifty 50:</b> ' + d.nifty.price.toLocaleString('en-IN') + ' (' + (d.nifty.pct>=0?'+':'') + d.nifty.pct + '%) · <b>India VIX:</b> ' + d.vix.price;
+
+    var m = d.macro;
+    macroTable.innerHTML =
+      macroRow('Brent Crude Oil', '$' + m.crude.price, m.crude.pct5d, 'Oil komle Auto/Paint/Aviation positive') +
+      macroRow('USD / INR', 'Rs ' + m.usdinr.price, m.usdinr.pct5d, 'Strong USD IT & Pharma-r jonno bhalo') +
+      macroRow('US 10Y Yield', m.us10y.price + '%', m.us10y.pct5d, 'Soft yield growth stocks support kore') +
+      macroRow('US S&P 500', m.sp500.price, m.sp500.pct5d, 'Global market sentiment indicator');
+  }
+
+  function macroRow(name, val, pct5d, desc) {
+    return '<div class="list-row"><div style="max-width:68%;"><b>' + name + '</b><div class="stk-meta">' + desc + '</div></div>' +
+           '<div style="text-align:right;"><b>' + val + '</b><div class="stk-meta ' + (pct5d>=0?'up':'dn') + '">5D: ' + (pct5d>=0?'+':'') + pct5d + '%</div></div></div>';
+  }
+
+  function buildStockCardHtml(s, prefix) {
+    var uid = (prefix || 'c_') + s.sym.replace(/[^A-Z0-9]/g, '');
+    stockRegistry[uid] = s;
+
+    var cap = parseFloat(capInput.value) || 100000;
+    var riskPct = parseFloat(riskInput.value) || 1.5;
+    var baseRiskRs = cap * (riskPct / 100);
+    var scScale = latestSettings.smallcapQtyScale || 0.75;
+    var effectiveRiskRs = s.isSmallcap ? (baseRiskRs * scScale) : baseRiskRs;
+    var riskPerShare = Math.max(1, s.price - s.stopLoss);
+    var qty = Math.max(1, Math.floor(effectiveRiskRs / riskPerShare));
+    var reqCap = Math.round(qty * s.price);
+    if (reqCap > cap) { qty = Math.max(1, Math.floor(cap / s.price)); reqCap = Math.round(qty * s.price); }
+    var profT1 = Math.round(qty * (s.target1 - s.price));
+
+    var cardCls = (s.isExtended || s.isGapUpWait) ? 'ext' : (s.signal === 'STRONG BUY' ? (s.isSmallcap ? 'sc-hi' : 'high') : '');
+    var sigCls = s.signal === 'STRONG BUY' ? 'sig-buy' : (s.signal === 'WAIT PULLBACK' ? 'sig-wait' : (s.signal === 'WATCHLIST' ? 'sig-watch' : 'sig-avoid'));
+
+    var newsHtml = '';
+    if (s.newsHeadlines && s.newsHeadlines.length) {
+      var nCls = s.newsSentiment === 'RISK' ? 'risk' : (s.newsSentiment === 'POSITIVE' ? 'pos' : '');
+      newsHtml = '<div class="news-mini ' + nCls + '"><b>Stock News (48-72h):</b><br>' + s.newsHeadlines.map(escHtml).join('<br>') + (s.eventSoon ? '<br><b style="color:#fbbf24">⚠ Result/Event ahead — fresh entry avoid</b>' : '') + '</div>';
+    }
+
+    return '<div class="stk-card ' + cardCls + '">' +
+      '<div class="stk-top">' +
+        '<div><div class="stk-name">' + s.sym +
+          (s.isSmallcap ? ' <span class="sc-pill">SMALLCAP</span>' : '') +
+          (s.wPatternLabel ? ' <span class="w-pill">' + s.wPatternLabel + '</span>' : '') +
+        '</div>' +
+        '<div class="stk-meta">' + s.name + ' · ' + s.sector + ' · <span class="' + (s.pct>=0?'up':'dn') + '">Rs ' + s.price + ' (' + (s.pct>=0?'+':'') + s.pct + '%)</span></div></div>' +
+        '<div style="text-align:right;"><span class="sig-badge ' + sigCls + '">' + s.signal + '</span></div>' +
+      '</div>' +
+      (s.isGapUpWait ? '<div class="ext-alert">GAP-UP ALERT: Direct chase korben na! Dip zone-e wait korun.</div>' : (s.isExtended ? '<div class="ext-alert">EXTENDED: Price onek upore, safe pullback zone-e wait korun.</div>' : '')) +
+      (s.circuitWatch ? '<div class="cir-alert">HIGH VOLATILITY STOCK: Safe qty automatic komano hoyeche.</div>' : '') +
+      '<div class="setup-strip"><span class="type-tag">' + s.setupTag + '</span><span class="hold-tag">' + s.holdDays + '</span></div>' +
+      '<div class="grid2">' +
+        '<div class="kv"><div class="kv-l">' + (s.isExtended || s.isGapUpWait ? 'Safe Dip Zone' : 'Buy Zone') + '</div><div class="kv-v">Rs ' + s.entryZone + '</div></div>' +
+        '<div class="kv"><div class="kv-l">Stop-Loss (-' + s.riskPct + '%) · Trail</div><div class="kv-v dn">Rs ' + s.stopLoss + ' <span style="color:#fbbf24;font-size:11px;">(T:' + s.trailSl + ')</span></div></div>' +
+        '<div class="kv"><div class="kv-l">Target 1 (Book 50% · +' + s.t1Pct + '%)</div><div class="kv-v up">Rs ' + s.target1 + '</div></div>' +
+        '<div class="kv"><div class="kv-l">Target 2 (Trail · +' + s.t2Pct + '%)</div><div class="kv-v up">Rs ' + s.target2 + '</div></div>' +
+      '</div>' +
+      '<div class="qty-strip"><span>Safe Qty: <b>' + qty + '</b> (Rs ' + reqCap.toLocaleString('en-IN') + ')</span><span class="up">Est. T1 Profit: +Rs ' + profT1.toLocaleString('en-IN') + '</span></div>' +
+      '<div class="chips">' + (s.badges || []).map(function(b) {
+        var cls = b.indexOf('Risk') !== -1 || b.indexOf('Rejection') !== -1 ? 'chip chip-risk'
+          : (b.indexOf('Gap-Up') !== -1 || b.indexOf('Volatility') !== -1 ? 'chip chip-warn' : 'chip chip-ok');
+        return '<span class="' + cls + '">' + b + '</span>';
+      }).join('') + '</div>' +
+      newsHtml +
+      (latestSettings.hasAi ? ('<button class="ai-btn" id="ai_btn_' + uid + '" onclick="askAiInsight(\'' + uid + '\')">&#10024; AI Trade Insight</button><div class="ai-box" id="ai_box_' + uid + '"></div>') : '') +
+    '</div>';
+  }
+
+  function renderPicks() {
+    var list = (batchStore[currentBatch] || []).slice();
+    list.sort(function(a, b) { return b.rating - a.rating; });
+
+    var filtered = list.filter(function(x) {
+      if (gradeFilter === 'buy') return x.signal === 'STRONG BUY';
+      if (gradeFilter === 'wpat') return x.wPatternStatus === 'BREAKOUT' || x.wPatternStatus === 'READY';
+      if (gradeFilter === 'watch') return x.signal === 'WATCHLIST' || x.signal === 'WAIT PULLBACK';
+      return true;
+    });
+
+    if (!filtered.length) {
+      var hint = currentBatch === 'top500'
+        ? 'Full Nifty 500 Auto-Scanner-e ekhono result nei. Admin Panel theke Auto-Scanner ON korun ba onno sector chip dekhun.'
+        : 'Ei filter-e kono stock nei. <b>Watchlist</b> ba <b>All</b> tab dekhun.';
+      picksList.innerHTML = '<div class="card" style="text-align:center;color:#8ea4cc;">' + hint + '</div>';
+      return;
+    }
+
+    picksList.innerHTML = filtered.map(function(s) { return buildStockCardHtml(s, 'lst_'); }).join('');
+  }
+
+  function renderNews(headlines) {
+    newsBox.innerHTML = (headlines || []).map(function(h) {
+      var cls = h.tag === 'POSITIVE' ? 'up' : (h.tag === 'EVENT RISK' || h.tag === 'CAUTION') ? 'dn' : 'amb';
+      return '<div class="list-row"><div><div style="font-size:13px;font-weight:600;">' + h.title + '</div>' +
+             '<div class="stk-meta">' + h.time + ' · <b class="' + cls + '">' + h.tag + '</b></div></div></div>';
+    }).join('') || 'No headlines loaded.';
+  }
+</script>
+</body>
+</html>
